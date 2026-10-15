@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "A player high score record on the global snow plowing leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The authenticated player UID."
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Display name or callsign of the plow operator."
+        },
+        "score": {
+          "type": "number",
+          "description": "Plowing score achieved."
+        },
+        "percentCleared": {
+          "type": "number",
+          "description": "Percentage of snow cleared (0 to 100)."
+        },
+        "bladeTier": {
+          "type": "number",
+          "description": "Blade tier used (1 to 4)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the score was posted."
+        }
+      },
+      "required": ["uid", "playerName", "score", "percentCleared", "bladeTier", "createdAt"]
+    },
+    "DailyBonusRecord": {
+      "title": "DailyBonusRecord",
+      "description": "A player 24-hour daily login bonus record tracking streaks and claim timestamps.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The authenticated player UID."
+        },
+        "lastClaimedAt": {
+          "type": "string",
+          "description": "ISO timestamp of the most recent daily bonus claim."
+        },
+        "streakDays": {
+          "type": "number",
+          "description": "Current consecutive days streak (1 to 7)."
+        },
+        "totalClaimed": {
+          "type": "number",
+          "description": "Lifetime total Snowflake Coins claimed from daily login bonuses."
+        },
+        "lastRewardAmount": {
+          "type": "number",
+          "description": "Snowflake coins awarded on the last claim."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp when the record was last modified."
+        }
+      },
+      "required": ["uid", "lastClaimedAt", "streakDays", "totalClaimed", "lastRewardAmount"]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{entryId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Global leaderboard entries documenting top plow runs across all players."
+    },
+    "/dailyBonuses/{userId}": {
+      "schema": "DailyBonusRecord",
+      "description": "Per-player 24-hour daily login bonus records tracking streaks and rewards."
+    }
+  }
+}

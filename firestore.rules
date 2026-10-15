@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['uid', 'playerName', 'score', 'percentCleared', 'bladeTier', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'playerName', 'score', 'percentCleared', 'bladeTier', 'createdAt'])
+        && data.uid is string && data.uid == request.auth.uid
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 24
+        && data.score is number && data.score >= 0 && data.score <= 100000000
+        && data.percentCleared is number && data.percentCleared >= 0 && data.percentCleared <= 100
+        && data.bladeTier is number && data.bladeTier >= 1 && data.bladeTier <= 4
+        && data.createdAt is string && data.createdAt.size() <= 60;
+    }
+
+    function isValidDailyBonus(data) {
+      return data.keys().hasAll(['uid', 'lastClaimedAt', 'streakDays', 'totalClaimed', 'lastRewardAmount'])
+        && data.keys().hasOnly(['uid', 'lastClaimedAt', 'streakDays', 'totalClaimed', 'lastRewardAmount', 'updatedAt'])
+        && data.uid is string && data.uid == request.auth.uid
+        && data.lastClaimedAt is string && data.lastClaimedAt.size() <= 60
+        && data.streakDays is number && data.streakDays >= 1 && data.streakDays <= 3650
+        && data.totalClaimed is number && data.totalClaimed >= 0 && data.totalClaimed <= 10000000
+        && data.lastRewardAmount is number && data.lastRewardAmount >= 50 && data.lastRewardAmount <= 10000
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 60));
+    }
+
+    match /leaderboard/{entryId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && isValidId(entryId)
+        && isValidLeaderboardEntry(incoming());
+      allow update, delete: if false;
+    }
+
+    match /dailyBonuses/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(userId)
+        && isValidDailyBonus(incoming());
+      allow delete: if false;
+    }
+  }
+}
