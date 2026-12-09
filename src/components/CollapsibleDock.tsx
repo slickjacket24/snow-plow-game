@@ -92,12 +92,12 @@ export const CollapsibleDock: React.FC<CollapsibleDockProps> = ({
 
         <div className="h-5 w-px bg-slate-800 mx-0.5 hidden sm:block" />
 
-        {/* Coin Bank & Perks */}
+        {/* Coin Perks */}
         <button
           onClick={onOpenCoinStore}
           className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-amber-300 cursor-pointer shadow-sm active:scale-95 transition"
         >
-          <span>BANK</span>
+          <span>PERKS</span>
         </button>
 
         {/* Lucky Gacha */}

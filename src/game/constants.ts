@@ -2,7 +2,6 @@ import {
   MissionConfig,
   UpgradeCategoryDef,
   PaintColorDef,
-  CoinPackDef,
   AdvantagePowerUpDef,
   WeatherIntensity,
   WeatherCondition
@@ -396,41 +395,6 @@ export const WEATHER_CONDITIONS: Record<WeatherIntensity, WeatherCondition> = {
     tractionModifier: 0.82
   }
 };
-
-export const COIN_PACKS: CoinPackDef[] = [
-  {
-    id: 'pack_starter',
-    title: 'Snowflake Stash',
-    coins: 600,
-    bonusCoins: 0,
-    priceLabel: 'FREE DAILY CLAIM'
-  },
-  {
-    id: 'pack_alpine',
-    title: 'Alpine Pouch',
-    coins: 1600,
-    bonusCoins: 300,
-    priceLabel: '$2.99',
-    badge: '+20% BONUS'
-  },
-  {
-    id: 'pack_summit',
-    title: 'Summit Strongbox',
-    coins: 4500,
-    bonusCoins: 1200,
-    priceLabel: '$6.99',
-    badge: 'MOST POPULAR',
-    popular: true
-  },
-  {
-    id: 'pack_glacier',
-    title: 'Glacier Vault Tycoon',
-    coins: 12000,
-    bonusCoins: 4000,
-    priceLabel: '$14.99',
-    badge: 'BEST VALUE'
-  }
-];
 
 export const ADVANTAGE_POWERUPS: AdvantagePowerUpDef[] = [
   {

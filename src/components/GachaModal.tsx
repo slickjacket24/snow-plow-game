@@ -21,7 +21,6 @@ import {
   Flame,
   Shield,
   ArrowRight,
-  CreditCard,
   Plus,
   Scale,
   Percent,
@@ -39,7 +38,6 @@ interface GachaModalProps {
   upgrades: UpgradesState;
   onUpdateCoins: (newCoins: number) => void;
   onEquipCosmetic: (skinId?: PaintColorId, underglowId?: UndercarriageGlowId) => void;
-  onOpenPaymentModal?: () => void;
   onClose: () => void;
 }
 
@@ -48,7 +46,6 @@ export const GachaModal: React.FC<GachaModalProps> = ({
   upgrades,
   onUpdateCoins,
   onEquipCosmetic,
-  onOpenPaymentModal,
   onClose
 }) => {
   const [gachaState, setGachaState] = useState<GachaState>(() => loadGachaState());
@@ -225,18 +222,6 @@ export const GachaModal: React.FC<GachaModalProps> = ({
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span className="font-mono font-bold text-amber-300 text-xs sm:text-sm tabular-nums">{coins}</span>
               <span className="text-[10px] text-slate-400 hidden sm:inline">COINS</span>
-              {onOpenPaymentModal && (
-                <button
-                  onClick={() => {
-                    synthAudio.playUiClick();
-                    onOpenPaymentModal();
-                  }}
-                  title="Buy Coins with Stripe / Wix"
-                  className="w-5 h-5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-full flex items-center justify-center font-black text-xs cursor-pointer transition active:scale-90 ml-0.5"
-                >
-                  <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                </button>
-              )}
             </div>
 
             <button
@@ -659,25 +644,6 @@ export const GachaModal: React.FC<GachaModalProps> = ({
                     <span className="text-[10px] font-mono opacity-90">900 ¢ (Guaranteed Rare+)</span>
                   </button>
                 </div>
-
-                {/* Real Money Monetization via Stripe or Wix */}
-                {onOpenPaymentModal && (
-                  <button
-                    onClick={() => {
-                      synthAudio.playUiClick();
-                      onOpenPaymentModal();
-                    }}
-                    className="mt-4 w-full max-w-md py-2.5 px-3.5 bg-gradient-to-r from-purple-950/70 via-slate-900 to-amber-950/70 hover:from-purple-900 hover:to-amber-900 border border-amber-500/40 rounded-2xl text-xs font-bold text-amber-200 flex items-center justify-between shadow-lg cursor-pointer transition active:scale-98"
-                  >
-                    <div className="flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-amber-400" />
-                      <span>Need Coins or Keys? Buy with Stripe or Wix</span>
-                    </div>
-                    <span className="text-[10px] bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 px-2 py-0.5 rounded-full font-black uppercase">
-                      From $0.99
-                    </span>
-                  </button>
-                )}
               </div>
             )}
           </div>

@@ -9,7 +9,6 @@ import {
   Sparkles,
   Snowflake,
   Gift,
-  CreditCard,
   Wrench,
   Clock,
   Trophy,
@@ -56,7 +55,6 @@ interface TitleScreenProps {
   isMuted: boolean;
   onToggleMute: () => void;
   freeGachaAvailable: boolean;
-  onOpenPaymentModal?: () => void;
   onOpenLeaderboard?: () => void;
   onOpenDailyBonus?: () => void;
   dailyBonusAvailable?: boolean;
@@ -81,7 +79,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   isMuted,
   onToggleMute,
   freeGachaAvailable,
-  onOpenPaymentModal,
   onOpenLeaderboard,
   onOpenDailyBonus,
   dailyBonusAvailable = false,
@@ -269,40 +266,23 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         {/* Right Action Clusters: Coins, Store, Gacha, Badges, Garage, Mute */}
         <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2 max-w-full min-w-0">
           {/* Snowflake Coins */}
-          <button
-            onClick={() => {
-              if (onOpenPaymentModal) onOpenPaymentModal();
-              else onOpenCoinStore();
-            }}
-            title="Buy Coins with Stripe / Wix"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700 rounded-full text-xs font-bold text-amber-300 shadow-md cursor-pointer transition"
+          <div
+            title="Snowflake Coins, earned by plowing"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900/90 border border-slate-700 rounded-full text-xs font-bold text-amber-300 shadow-md"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span className="tabular-nums font-mono text-sm">{totalCoins}</span>
-            <span className="text-amber-400 text-[10px] font-black bg-amber-500/20 px-1 py-0.2 rounded-full">+</span>
-          </button>
-
-          {/* Stripe / Wix Payment Hub */}
-          {onOpenPaymentModal && (
-            <button
-              onClick={onOpenPaymentModal}
-              title="Stripe & Wix Payment Hub"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-xs rounded-full shadow-md active:scale-95 transition cursor-pointer"
-            >
-              <CreditCard className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">STRIPE / WIX</span>
-            </button>
-          )}
+          </div>
 
           {/* Coin Store Button */}
           <button
             onClick={onOpenCoinStore}
-            title="Coin Shop"
+            title="Spend coins on score perks"
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-300 font-bold text-xs rounded-full shadow-md active:scale-95 transition cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span className="sm:hidden">SHOP</span>
-            <span className="hidden sm:inline">COIN SHOP</span>
+            <span className="sm:hidden">PERKS</span>
+            <span className="hidden sm:inline">PERKS</span>
           </button>
 
           {/* Gacha Snow Globe Button */}

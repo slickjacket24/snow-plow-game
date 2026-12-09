@@ -1,6 +1,6 @@
 import React from 'react';
 import { PlayerStats, ComboState, MissionConfig, ActiveAdvantages } from '../types';
-import { Snowflake, Sparkles, Clock, Gauge, Flame, Zap, Trophy, Compass, Plus, Wind } from 'lucide-react';
+import { Snowflake, Sparkles, Clock, Gauge, Flame, Zap, Trophy, Compass, Wind } from 'lucide-react';
 
 interface HUDProps {
   stats: PlayerStats;
@@ -184,7 +184,7 @@ export const HUD: React.FC<HUDProps> = ({
 
           <button
             onClick={onOpenCoinStore}
-            title="Open Coin Bank & Perks"
+            title="Spend coins on perks"
             className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-900/90 hover:bg-slate-800 border border-amber-500/40 rounded-2xl shadow-xl cursor-pointer transition active:scale-95"
           >
             <Sparkles className="w-4 h-4 text-amber-400" />
@@ -193,9 +193,6 @@ export const HUD: React.FC<HUDProps> = ({
               <span className="font-mono font-black tabular-nums text-amber-300 text-xs sm:text-sm">
                 {stats.coins}
               </span>
-            </div>
-            <div className="p-0.5 bg-amber-500/20 text-amber-400 rounded-full ml-0.5">
-              <Plus className="w-3 h-3" />
             </div>
           </button>
         </div>

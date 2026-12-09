@@ -32,13 +32,11 @@ import { UpgradeShop } from './components/UpgradeShop';
 import { CoinStoreModal } from './components/CoinStoreModal';
 import { GachaModal } from './components/GachaModal';
 import { AchievementsModal } from './components/AchievementsModal';
-import { PaymentModal } from './components/PaymentModal';
 import { LeaderboardModal } from './components/LeaderboardModal';
 import { DailyBonusModal } from './components/DailyBonusModal';
 import { LegalModal } from './components/LegalModal';
 import { PauseModal, VictoryModal } from './components/Modals';
 import { synthAudio } from './audio/SynthAudio';
-import { checkUrlPaymentSuccess } from './game/paymentService';
 import { submitLeaderboardScore, fetchDailyBonusStatus, DailyBonusData } from './game/firebase';
 import { Trophy } from 'lucide-react';
 
@@ -118,8 +116,6 @@ export default function App() {
   );
   const [unlockedAchievementToast, setUnlockedAchievementToast] = useState<AchievementDef | null>(null);
 
-  // Monetization & Payment Modal State (Stripe & Wix)
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState<boolean>(false);
   const [isLeaderboardModalOpen, setIsLeaderboardModalOpen] = useState<boolean>(false);
   const [isDailyBonusModalOpen, setIsDailyBonusModalOpen] = useState<boolean>(false);
   const [isLegalModalOpen, setIsLegalModalOpen] = useState<boolean>(false);
@@ -150,22 +146,6 @@ export default function App() {
       setIsDailyBonusModalOpen(true);
     }
   }, [phase, dailyBonusData]);
-
-  // Check URL on mount for return from Stripe / Wix checkout
-  useEffect(() => {
-    const payment = checkUrlPaymentSuccess();
-    if (payment) {
-      synthAudio.ensureRunning();
-      synthAudio.playVictory();
-      handleAddCoins(payment.coinsGranted);
-      if (engineRef.current) {
-        engineRef.current.triggerFloatingText(
-          `Verified! +${payment.coinsGranted} Coins & +${payment.bonusKeysGranted} Keys (${payment.packTitle})!`,
-          '#22c55e'
-        );
-      }
-    }
-  }, []);
 
   // Detect mobile / touch capabilities
   useEffect(() => {
@@ -281,13 +261,6 @@ export default function App() {
     });
     if (engineRef.current) {
       engineRef.current.triggerFloatingText(`+${amount} Coins Added!`, '#fbbf24');
-    }
-  };
-
-  const handleGrantCoinsAndKeys = (amountCoins: number, amountKeys: number, title: string) => {
-    handleAddCoins(amountCoins);
-    if (engineRef.current) {
-      engineRef.current.triggerFloatingText(`+${amountCoins} Coins & +${amountKeys} Keys Claimed!`, '#f59e0b');
     }
   };
 
@@ -443,7 +416,6 @@ export default function App() {
           onToggleMute={handleToggleMute}
           totalCoins={stats.coins}
           freeGachaAvailable={freeGachaAvailable}
-          onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onOpenLeaderboard={() => setIsLeaderboardModalOpen(true)}
           onOpenDailyBonus={() => setIsDailyBonusModalOpen(true)}
           dailyBonusAvailable={Boolean(dailyBonusData?.canClaim)}
@@ -540,9 +512,7 @@ export default function App() {
         <CoinStoreModal
           coins={stats.coins}
           activeAdvantages={activeAdvantages}
-          onAddCoins={handleAddCoins}
           onBuyAdvantage={handleBuyAdvantage}
-          onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onClose={() => {
             setPhase(engineRef.current?.phase === 'playing' ? 'playing' : 'title');
           }}
@@ -559,7 +529,6 @@ export default function App() {
             if (engineRef.current) engineRef.current.stats.coins = newCoins;
           }}
           onEquipCosmetic={handleEquipCosmetic}
-          onOpenPaymentModal={() => setIsPaymentModalOpen(true)}
           onClose={() => {
             setPhase(engineRef.current?.phase === 'playing' ? 'playing' : 'title');
             setFreeGachaAvailable(isFreeDailyPullAvailable());
@@ -574,17 +543,6 @@ export default function App() {
           onClaimReward={handleClaimAchievement}
           onClose={() => {
             setPhase(engineRef.current?.phase === 'playing' ? 'playing' : 'title');
-          }}
-        />
-      )}
-
-      {/* STRIPE & WIX REAL MONETIZATION & CREATOR SETUP MODAL */}
-      {isPaymentModalOpen && (
-        <PaymentModal
-          onClose={() => setIsPaymentModalOpen(false)}
-          onGrantCoinsAndKeys={(c, k, title) => {
-            handleGrantCoinsAndKeys(c, k, title);
-            setIsPaymentModalOpen(false);
           }}
         />
       )}

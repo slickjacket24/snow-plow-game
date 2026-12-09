@@ -173,15 +173,6 @@ export interface GachaItem {
 }
 
 // Coin Shop & Advantage Bundles
-export interface CoinPackDef {
-  id: string;
-  title: string;
-  coins: number;
-  bonusCoins: number;
-  priceLabel: string;
-  badge?: string;
-  popular?: boolean;
-}
 
 export interface AdvantagePowerUpDef {
   id: 'double_score' | 'combo_freeze' | 'turbo_overcharge' | 'relic_radar';

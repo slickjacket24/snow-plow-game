@@ -82,10 +82,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({ onClose }) => {
           <section>
             <h3 className="text-sm font-black text-white flex items-center gap-2 mb-1">
               <FileText className="w-4 h-4 text-amber-400" />
-              <span>Stripe & Wix Purchases</span>
+              <span>No Purchases, No Real Money</span>
             </h3>
             <p>
-              In-game coin packs and gacha tokens can optionally be purchased via Stripe Payment Links and Wix Stores. Real payments are processed directly by authorized payment gateways. Digital game items, skins, and coins are virtual items with no real-world monetary value and are not redeemable for legal tender.
+              Frostplow has no in-app purchases and takes no payments of any kind. Snowflake Coins are earned only by playing, and the Snow Globe gacha and score perks are paid for with those earned coins. Coins and cosmetics are virtual items with no real-world monetary value.
             </p>
           </section>
 
@@ -96,7 +96,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ onClose }) => {
               <span>Privacy Policy</span>
             </h3>
             <p>
-              We value your privacy. We do not collect, track, or sell personal identifying information. The game utilizes anonymous Firebase Authentication and Cloud Firestore purely to store high scores, player callsigns, and game progress. No emails, phone numbers, or passwords are required to play.
+              We value your privacy. We do not collect, track, or sell personal identifying information. The game utilizes your browser local storage and, where available, Cloud Firestore purely to store high scores, player callsigns, and game progress. No emails, phone numbers, or passwords are required to play.
             </p>
           </section>
 
