@@ -249,9 +249,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   };
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col justify-between p-3 sm:p-5 pointer-events-auto overflow-y-auto">
+    <div className="absolute inset-0 z-20 flex flex-col justify-between p-2 sm:p-5 pointer-events-auto overflow-y-auto overflow-x-hidden">
       {/* Top Header Bar */}
-      <header className="flex flex-wrap justify-between items-center w-full max-w-6xl mx-auto gap-2.5">
+      <header className="flex flex-wrap justify-between items-start w-full max-w-6xl mx-auto gap-1.5 sm:gap-2.5">
         {/* Left: Resort Badge & All-Time High Score */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900/90 border border-slate-700/80 rounded-full text-xs font-semibold text-amber-400 shadow-md">
@@ -267,7 +267,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
 
         {/* Right Action Clusters: Coins, Store, Gacha, Badges, Garage, Mute */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2 max-w-full min-w-0">
           {/* Snowflake Coins */}
           <button
             onClick={() => {
@@ -297,8 +297,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           {/* Coin Store Button */}
           <button
             onClick={onOpenCoinStore}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-300 font-bold text-xs rounded-full shadow-md active:scale-95 transition cursor-pointer"
+            title="Coin Shop"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-slate-900 hover:bg-slate-800 border border-amber-500/50 text-amber-300 font-bold text-xs rounded-full shadow-md active:scale-95 transition cursor-pointer"
           >
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span className="sm:hidden">SHOP</span>
             <span className="hidden sm:inline">COIN SHOP</span>
           </button>
 
@@ -395,16 +398,19 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       </header>
 
       {/* Center Section: Inline SVG Title Lockup & Featured Cards */}
-      <div className="flex flex-col items-center justify-center my-2 text-center max-w-4xl mx-auto w-full">
+      <div className="flex flex-col items-center justify-center my-2 text-center max-w-4xl mx-auto w-full shrink-0">
         {/* Inline SVG Title Lockup */}
-        <div className="relative mb-1 select-none">
-          <svg className="w-72 sm:w-96 md:w-[460px] h-22" viewBox="0 0 540 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div className="relative mb-3 sm:mb-2 select-none shrink-0 max-sm:order-1 rounded-2xl bg-slate-950/75 px-3 py-1 shadow-[0_8px_24px_rgba(2,6,23,0.55)] ring-1 ring-slate-800/80">
+          <svg className="w-[min(92vw,22rem)] sm:w-96 md:w-[460px] h-auto" viewBox="0 0 540 120" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="100%">
                 <stop offset="0%" stopColor="#ffffff" />
                 <stop offset="60%" stopColor="#e0f2fe" />
                 <stop offset="100%" stopColor="#bae6fd" />
               </linearGradient>
+              <filter id="logoOutline" x="-8%" y="-20%" width="116%" height="150%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#020617" flood-opacity="0.95" />
+              </filter>
               <linearGradient id="amberPlow" x1="0" y1="0" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#f59e0b" />
                 <stop offset="100%" stopColor="#d97706" />
@@ -417,13 +423,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
             <text
               x="270"
-              y="58"
+              y="62"
               textAnchor="middle"
               fill="url(#snowGrad)"
+              stroke="#0b1220"
+              stroke-width="7"
+              paint-order="stroke fill"
+              filter="url(#logoOutline)"
               fontFamily="system-ui, -apple-system, sans-serif"
               fontWeight="900"
-              fontSize="52"
-              letterSpacing="6"
+              fontSize="64"
+              letterSpacing="4"
             >
               FROSTPLOW
             </text>
@@ -446,7 +456,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
         {/* DAILY BONUS CLAIM READY ALERT BANNER */}
         {dailyBonusAvailable && onOpenDailyBonus && (
-          <div className="w-full max-w-2xl mb-3 p-3 bg-gradient-to-r from-amber-950/80 via-slate-900/90 to-amber-950/80 border-2 border-amber-400/80 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-left animate-pulse">
+          <div className="w-full max-w-2xl mb-3 p-3 bg-gradient-to-r from-amber-950/80 via-slate-900/90 to-amber-950/80 border-2 border-amber-400/80 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-left animate-pulse shrink-0 max-sm:order-2">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-amber-500/20 border border-amber-400/40 rounded-xl text-amber-400 shrink-0">
                 <Gift className="w-5 h-5" />
@@ -473,7 +483,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         )}
 
         {/* VIEW SELECTOR: PATROL & CHALLENGES vs GLOBAL TOP 10 */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-950/90 border border-slate-800 rounded-xl mb-3 shadow-md">
+        <div className="flex items-center gap-1.5 p-1 bg-slate-950/90 border border-slate-800 rounded-xl mb-3 shadow-md shrink-0 max-sm:order-3">
           <button
             onClick={() => {
               synthAudio.playUiClick();
@@ -510,7 +520,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         {centerTab === 'patrol' && (
           <>
             {/* FEATURED DAILY CHALLENGE BANNER CARD */}
-            <div className="w-full max-w-2xl bg-gradient-to-r from-slate-900/95 via-amber-950/40 to-slate-900/95 border-2 border-amber-400/80 rounded-2xl p-3.5 shadow-2xl mb-3 text-left relative overflow-hidden">
+            <div className="w-full max-w-2xl bg-gradient-to-r from-slate-900/95 via-amber-950/40 to-slate-900/95 border-2 border-amber-400/80 rounded-2xl p-3.5 shadow-2xl mb-3 text-left relative overflow-hidden shrink-0 max-sm:order-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
                   <span className="flex items-center gap-1.5 px-2.5 py-0.5 bg-amber-500 text-slate-950 font-black text-[10px] rounded-full uppercase tracking-wider">
@@ -579,7 +589,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </div>
 
             {/* MILESTONE BADGES TITLE SHELF */}
-            <div className="w-full max-w-2xl bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-xl mb-3 text-left">
+            <div className="w-full max-w-2xl bg-slate-900/90 border border-slate-800 rounded-2xl p-3 shadow-xl mb-3 text-left shrink-0 max-sm:order-6">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-amber-400" />
@@ -694,10 +704,10 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 synthAudio.ensureRunning();
                 onStartGame();
               }}
-              className="group relative px-8 py-3 bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-white font-black text-sm tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer flex items-center gap-3"
+              className="group relative max-sm:order-4 max-w-full px-4 sm:px-8 py-3 bg-slate-900/95 hover:bg-slate-800 border border-slate-700 text-white font-black text-xs sm:text-sm tracking-wider rounded-xl shadow-lg active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2 sm:gap-3"
             >
-              <Snowflake className="w-4 h-4 text-sky-400 group-hover:rotate-45 transition-transform" />
-              <span>START STANDARD PATROL: {selectedMission.title}</span>
+              <Snowflake className="w-4 h-4 text-sky-400 group-hover:rotate-45 transition-transform shrink-0" />
+              <span className="text-center leading-tight">START STANDARD PATROL: {selectedMission.title}</span>
               <span className="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400 font-mono">SPACE / ENTER</span>
             </button>
           </>

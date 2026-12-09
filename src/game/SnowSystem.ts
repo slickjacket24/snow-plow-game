@@ -536,7 +536,12 @@ export class SnowSystem {
    */
   public getPercentCleared(): number {
     if (this.initialTotalSnowCells === 0) return 0;
-    return Math.min(100, Math.floor((this.clearedSnowCells / this.initialTotalSnowCells) * 100));
+    const raw = (this.clearedSnowCells / this.initialTotalSnowCells) * 100;
+    if (raw <= 0) return 0;
+    // One decimal so a visible cleared patch is not floored down to 0%.
+    const rounded = Math.round(raw * 10) / 10;
+    if (rounded === 0) return 0.1;
+    return Math.min(100, rounded);
   }
 
   public resetSnow(snowCoverageRatio: number = 0.95, seed?: number) {

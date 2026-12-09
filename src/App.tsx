@@ -125,18 +125,31 @@ export default function App() {
   const [isLegalModalOpen, setIsLegalModalOpen] = useState<boolean>(false);
   const [dailyBonusData, setDailyBonusData] = useState<DailyBonusData | null>(null);
 
-  // Check Daily Login Bonus on app launch
+  const hasStartedPlayRef = useRef(false);
+  const dailyBonusPromptedRef = useRef(false);
+
+  // Load daily-bonus status without opening the modal over the title or the game.
   useEffect(() => {
     fetchDailyBonusStatus().then((data) => {
       setDailyBonusData(data);
-      // If bonus is available to claim on launch, open modal after brief delay
-      if (data.canClaim) {
-        setTimeout(() => {
-          setIsDailyBonusModalOpen(true);
-        }, 1200);
-      }
     });
   }, []);
+
+  // Offer the daily bonus only after the player has started a run and is back on the title screen.
+  useEffect(() => {
+    if (phase === 'playing') {
+      hasStartedPlayRef.current = true;
+    }
+    if (
+      phase === 'title' &&
+      hasStartedPlayRef.current &&
+      !dailyBonusPromptedRef.current &&
+      dailyBonusData?.canClaim
+    ) {
+      dailyBonusPromptedRef.current = true;
+      setIsDailyBonusModalOpen(true);
+    }
+  }, [phase, dailyBonusData]);
 
   // Check URL on mount for return from Stripe / Wix checkout
   useEffect(() => {

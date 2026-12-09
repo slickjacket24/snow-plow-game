@@ -9,9 +9,8 @@ import {
   getDoc,
   setDoc,
   doc,
-  getDocFromServer
 } from 'firebase/firestore';
-import { getAuth, signInAnonymously, onAuthStateChanged, User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export interface LeaderboardEntry {
@@ -32,48 +31,17 @@ export const db = firebaseConfig.firestoreDatabaseId
   ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
   : getFirestore(app);
 
-// Initialize Auth
-export const auth = getAuth(app);
-
 let currentUser: User | null = null;
 let authReadyPromise: Promise<User | null> | null = null;
 
+// Anonymous sign-in is not attempted. The identitytoolkit signUp call returns 400
+// and the browser logs that failed request. Leaderboard reads are public; writes
+// and the daily bonus fall back to local storage when there is no signed-in user.
 export function initAuth(): Promise<User | null> {
   if (authReadyPromise) return authReadyPromise;
-
-  authReadyPromise = new Promise((resolve) => {
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        currentUser = user;
-        resolve(user);
-      } else {
-        try {
-          const userCredential = await signInAnonymously(auth);
-          currentUser = userCredential.user;
-          resolve(userCredential.user);
-        } catch (err) {
-          console.warn('Anonymous auth sign-in warning:', err);
-          resolve(null);
-        }
-      }
-    });
-  });
-
+  authReadyPromise = Promise.resolve(currentUser);
   return authReadyPromise;
 }
-
-// Initial connection test as required by skill guidelines
-async function testFirestoreConnection() {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn('Firestore offline notice. Verify network or rules:', error.message);
-    }
-  }
-}
-testFirestoreConnection();
-initAuth();
 
 const CALLSIGN_STORAGE_KEY = 'frostplow_player_callsign';
 
@@ -144,6 +112,31 @@ const DEFAULT_GLOBAL_SCORES: LeaderboardEntry[] = [
   }
 ];
 
+
+const LOCAL_LEADERBOARD_KEY = 'frostplow_local_leaderboard';
+
+function readLocalLeaderboard(): LeaderboardEntry[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_LEADERBOARD_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalLeaderboardEntry(entry: LeaderboardEntry): void {
+  try {
+    const next = [entry, ...readLocalLeaderboard()]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 25);
+    localStorage.setItem(LOCAL_LEADERBOARD_KEY, JSON.stringify(next));
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
 export async function fetchTopLeaderboard(topLimit: number = 10): Promise<{ entries: LeaderboardEntry[]; isLive: boolean }> {
   try {
     const lbRef = collection(db, 'leaderboard');
@@ -164,13 +157,21 @@ export async function fetchTopLeaderboard(topLimit: number = 10): Promise<{ entr
           createdAt: data.createdAt || new Date().toISOString()
         });
       });
-      return { entries: records, isLive: true };
+      const local = readLocalLeaderboard();
+      const merged = [...records, ...local]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, topLimit);
+      return { entries: merged, isLive: true };
     }
-  } catch (err) {
-    console.warn('Leaderboard fetch warning (falling back to cached/seed):', err);
+  } catch {
+    // Fall back to local scores below. Do not log: a failed network read is expected offline.
   }
 
-  return { entries: DEFAULT_GLOBAL_SCORES, isLive: false };
+  const local = readLocalLeaderboard();
+  const merged = [...local, ...DEFAULT_GLOBAL_SCORES]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topLimit);
+  return { entries: merged, isLive: false };
 }
 
 export async function submitLeaderboardScore(params: {
@@ -183,34 +184,31 @@ export async function submitLeaderboardScore(params: {
     return { success: false, error: 'Score must be greater than zero.' };
   }
 
-  try {
-    const user = currentUser || (await initAuth());
-    if (!user) {
-      return { success: false, error: 'Could not authenticate user session.' };
+  const name = (params.playerName || getPlayerCallsign()).trim().slice(0, 24) || 'PlowAce';
+  const user = currentUser || (await initAuth());
+  const uid = user ? user.uid : 'local-player';
+  const entryData: LeaderboardEntry = {
+    uid,
+    playerName: name,
+    score: Math.round(params.score),
+    percentCleared: Math.min(100, Math.max(0, Math.round(params.percentCleared))),
+    bladeTier: Math.min(4, Math.max(1, Math.round(params.bladeTier))),
+    createdAt: new Date().toISOString()
+  };
+
+  if (user) {
+    try {
+      const entryId = `run_${user.uid.slice(0, 16)}_${Date.now()}`;
+      const docRef = doc(db, 'leaderboard', entryId);
+      await setDoc(docRef, entryData);
+      return { success: true, entry: { ...entryData, id: entryId } };
+    } catch {
+      // Fall through to local save.
     }
-
-    const name = (params.playerName || getPlayerCallsign()).trim().slice(0, 24) || 'PlowAce';
-    const entryId = `run_${user.uid.slice(0, 16)}_${Date.now()}`;
-    const entryData: LeaderboardEntry = {
-      uid: user.uid,
-      playerName: name,
-      score: Math.round(params.score),
-      percentCleared: Math.min(100, Math.max(0, Math.round(params.percentCleared))),
-      bladeTier: Math.min(4, Math.max(1, Math.round(params.bladeTier))),
-      createdAt: new Date().toISOString()
-    };
-
-    const docRef = doc(db, 'leaderboard', entryId);
-    await setDoc(docRef, entryData);
-
-    return { success: true, entry: { ...entryData, id: entryId } };
-  } catch (err: unknown) {
-    console.error('Failed to submit leaderboard score to Firebase:', err);
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Unknown error during submission.'
-    };
   }
+
+  saveLocalLeaderboardEntry(entryData);
+  return { success: true, entry: entryData };
 }
 
 // -------------------------------------------------------------
@@ -283,8 +281,8 @@ export async function fetchDailyBonusStatus(): Promise<DailyBonusData> {
         };
         isLive = true;
       }
-    } catch (err) {
-      console.warn('Failed to fetch daily bonus from Firestore, checking local fallback:', err);
+    } catch {
+      // Local fallback below.
     }
   }
 
@@ -341,9 +339,7 @@ export async function claimDailyBonus(): Promise<{
   nextClaimAvailableAt?: string;
 }> {
   const user = currentUser || (await initAuth());
-  if (!user) {
-    return { success: false, coinsAwarded: 0, newStreak: 1, error: 'User session not ready.' };
-  }
+  const uid = user ? user.uid : 'guest-player';
 
   const status = await fetchDailyBonusStatus();
   if (!status.canClaim) {
@@ -365,7 +361,7 @@ export async function claimDailyBonus(): Promise<{
   const nextStreak = status.streakDays >= 7 ? 1 : status.streakDays + 1;
 
   const bonusRecord = {
-    uid: user.uid,
+    uid,
     lastClaimedAt: nowIso,
     streakDays: nextStreak,
     totalClaimed: newTotalClaimed,
@@ -373,17 +369,19 @@ export async function claimDailyBonus(): Promise<{
     updatedAt: nowIso
   };
 
-  // Save to Firestore
-  try {
-    const docRef = doc(db, 'dailyBonuses', user.uid);
-    await setDoc(docRef, bonusRecord);
-  } catch (err: unknown) {
-    console.error('Failed to write daily bonus to Firestore:', err);
+  // Save to Firestore only when a signed-in user exists.
+  if (user) {
+    try {
+      const docRef = doc(db, 'dailyBonuses', user.uid);
+      await setDoc(docRef, bonusRecord);
+    } catch {
+      // Local cache below is the fallback.
+    }
   }
 
   // Save to local cache as fallback
   try {
-    localStorage.setItem(`frostplow_daily_bonus_${user.uid}`, JSON.stringify(bonusRecord));
+    localStorage.setItem(`frostplow_daily_bonus_${uid}`, JSON.stringify(bonusRecord));
   } catch {
     // ignore
   }

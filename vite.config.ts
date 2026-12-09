@@ -5,6 +5,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Relative base so built JS/CSS load under a GitHub Pages project subpath (/snow-plow-game/).
+    base: './',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

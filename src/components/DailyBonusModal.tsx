@@ -133,9 +133,10 @@ export const DailyBonusModal: React.FC<DailyBonusModalProps> = ({
             <button
               onClick={onClose}
               aria-label="Close Daily Bonus"
-              className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-full transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-full transition cursor-pointer border border-slate-600"
             >
               <X className="w-4 h-4" />
+              <span className="text-xs font-black tracking-wide">Close</span>
             </button>
           </div>
         </div>

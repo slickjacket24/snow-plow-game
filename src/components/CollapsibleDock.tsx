@@ -31,7 +31,7 @@ export const CollapsibleDock: React.FC<CollapsibleDockProps> = ({
 
   return (
     <div
-      className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-auto transition-transform duration-300 max-w-[94vw]"
+      className="absolute bottom-4 max-sm:bottom-28 left-1/2 z-20 flex flex-col items-center pointer-events-auto transition-transform duration-300 max-w-[94vw]"
       style={{
         transform: `translate(-50%, ${isCollapsed ? 'calc(100% - 24px)' : '0px'})`
       }}
