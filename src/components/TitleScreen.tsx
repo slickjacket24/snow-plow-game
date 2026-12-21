@@ -26,6 +26,7 @@ import {
   Globe,
   Crown,
   RotateCw,
+  Play,
   User,
   Send
 } from 'lucide-react';
@@ -433,6 +434,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             </text>
           </svg>
         </div>
+
+        {/* UX patch 2026-12-21: first plow run is the primary above-the-fold choice, ahead of bonus/claim menus */}
+        <button
+          id="start-first-run"
+          onClick={() => {
+            synthAudio.ensureRunning();
+            onStartGame();
+          }}
+          className="group relative max-sm:order-2 w-full max-w-md mb-3 px-6 sm:px-10 py-3.5 sm:py-4 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 border-2 border-amber-200 text-slate-950 font-black text-lg sm:text-xl tracking-wider rounded-2xl shadow-[0_0_28px_rgba(251,191,36,0.45)] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-3 shrink-0"
+        >
+          <Play className="w-6 h-6 fill-slate-950 shrink-0" />
+          <span className="text-center leading-tight">START PLOWING</span>
+          <span className="hidden sm:inline text-[10px] bg-slate-950/15 px-2 py-0.5 rounded font-mono">SPACE / ENTER</span>
+        </button>
 
         {/* DAILY BONUS CLAIM READY ALERT BANNER */}
         {dailyBonusAvailable && onOpenDailyBonus && (
