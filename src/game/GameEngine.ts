@@ -59,6 +59,7 @@ export class GameEngine {
   // UI Callback listeners (stored in ref/function pointers to avoid React re-renders)
   public onStatsChange?: (stats: PlayerStats, combo: ComboState) => void;
   public onMissionVictory?: (stats: PlayerStats) => void;
+  public onMissionTimeUp?: (stats: PlayerStats) => void;
   public onFloatingText?: (text: FloatingText) => void;
   public onAchievementUnlocked?: (achievement: AchievementDef) => void;
 
@@ -391,7 +392,8 @@ export class GameEngine {
     if (this.phase === 'title') {
       this.updateTitleScreen(dt);
     } else if (this.phase === 'playing') {
-      this.updateSimulation(dt);
+      const clockDt = Math.min(rawDt, 1.0);
+      this.updateSimulation(dt, clockDt);
     }
 
     this.renderer.render(this.scene, this.camera);
@@ -417,8 +419,8 @@ export class GameEngine {
   /**
    * Active Game Simulation
    */
-  private updateSimulation(dt: number) {
-    this.stats.timeElapsed += dt;
+  private updateSimulation(dt: number, clockDt: number = dt) {
+    this.stats.timeElapsed += clockDt;
 
     // 0. Update Active Advantage Timers
     if (this.advantages.doubleScoreTimer > 0) {
@@ -613,6 +615,16 @@ export class GameEngine {
       this.handleVictory();
     }
 
+    // 8b. Check Shift Timer Expiration
+    if (
+      this.currentMission.timeLimit > 0 &&
+      this.stats.timeElapsed >= this.currentMission.timeLimit &&
+      this.phase === 'playing'
+    ) {
+      this.stats.timeElapsed = this.currentMission.timeLimit;
+      this.handleTimeUp();
+    }
+
     // 9. Camera Follow (Cozy Isometric Tracking with Damping & Shake)
     this.updateCameraFollow(dt);
 
@@ -719,6 +731,29 @@ export class GameEngine {
 
     if (this.onMissionVictory) {
       this.onMissionVictory({ ...this.stats });
+    }
+  }
+
+  private handleTimeUp() {
+    this.phase = 'gameover';
+    this.vehicle.speed = 0;
+    this.vehicle.velocity.set(0, 0, 0);
+
+    if (this.stats.score > this.stats.highScore) {
+      this.stats.highScore = this.stats.score;
+    }
+
+    if (this.stats.isDaily && this.currentMission.dailyDateKey) {
+      saveDailyRecord({
+        dateKey: this.currentMission.dailyDateKey,
+        bestScore: this.stats.score,
+        bestPercent: this.stats.percentCleared,
+        completed: false
+      });
+    }
+
+    if (this.onMissionTimeUp) {
+      this.onMissionTimeUp({ ...this.stats });
     }
   }
 

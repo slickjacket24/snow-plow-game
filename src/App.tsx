@@ -35,7 +35,7 @@ import { AchievementsModal } from './components/AchievementsModal';
 import { LeaderboardModal } from './components/LeaderboardModal';
 import { DailyBonusModal } from './components/DailyBonusModal';
 import { LegalModal } from './components/LegalModal';
-import { PauseModal, VictoryModal } from './components/Modals';
+import { PauseModal, VictoryModal, ShiftOverModal } from './components/Modals';
 import { synthAudio } from './audio/SynthAudio';
 import { submitLeaderboardScore, fetchDailyBonusStatus, DailyBonusData } from './game/firebase';
 import { Trophy } from 'lucide-react';
@@ -173,6 +173,15 @@ export default function App() {
     engine.onMissionVictory = (finalStats) => {
       setStats(finalStats);
       setPhase('victory');
+      if (finalStats.isDaily && dailyMission.dailyDateKey) {
+        setDailyRecord(getDailyRecord(dailyMission.dailyDateKey));
+      }
+      setAchievementsState(loadAchievementsState());
+    };
+
+    engine.onMissionTimeUp = (finalStats) => {
+      setStats(finalStats);
+      setPhase('gameover');
       if (finalStats.isDaily && dailyMission.dailyDateKey) {
         setDailyRecord(getDailyRecord(dailyMission.dailyDateKey));
       }
@@ -495,7 +504,32 @@ export default function App() {
         />
       )}
 
-      {/* PHASE 5: UPGRADE GARAGE SHOP MODAL */}
+      {/* PHASE 4B: SHIFT OVER (TIME'S UP) MODAL */}
+      {phase === 'gameover' && (
+        <ShiftOverModal
+          stats={stats}
+          mission={selectedMission}
+          onRestart={handleRestartShift}
+          onOpenGarage={() => setPhase('shop')}
+          onExitToTitle={() => {
+            setPhase('title');
+            if (engineRef.current) engineRef.current.phase = 'title';
+          }}
+          onSubmitToLeaderboard={async () => {
+            const res = await submitLeaderboardScore({
+              score: stats.score,
+              percentCleared: stats.percentCleared,
+              bladeTier: upgrades.bladeTier
+            });
+            if (res.success && engineRef.current) {
+              engineRef.current.triggerFloatingText('Score Posted to Global Top 10!', '#38bdf8');
+            }
+            return res.success;
+          }}
+        />
+      )}
+
+            {/* PHASE 5: UPGRADE GARAGE SHOP MODAL */}
       {phase === 'shop' && (
         <UpgradeShop
           upgrades={upgrades}
